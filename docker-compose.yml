@@ -1,0 +1,51 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/nginx.Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - student-api
+      - teacher-api
+      - admin-api
+    networks:
+      - lms-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    networks:
+      - lms-network
+    restart: unless-stopped
+
+  student-api:
+    build: ./services/student-api
+    environment:
+      PORT: 3002
+    networks:
+      - lms-network
+    restart: unless-stopped
+
+  teacher-api:
+    build: ./services/teacher-api
+    environment:
+      PORT: 3003
+    networks:
+      - lms-network
+    restart: unless-stopped
+
+  admin-api:
+    build: ./services/admin-api
+    environment:
+      PORT: 3004
+    networks:
+      - lms-network
+    restart: unless-stopped
+
+networks:
+  lms-network:
+    driver: bridge
